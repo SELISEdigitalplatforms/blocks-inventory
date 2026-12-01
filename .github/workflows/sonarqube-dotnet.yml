@@ -87,6 +87,12 @@ on:
         description: "Custom NuGet configuration XML content (optional). Priority: 1) Existing repo nuget.config, 2) This parameter, 3) NUGET_SOURCES. Use this for advanced configuration like allowInsecureConnections."
         default: ""
 
+      DOTNET_BUILD_ARGS:
+        required: false
+        type: string
+        description: "Extra arguments for the dotnet build step (optional), e.g. '-clp:ErrorsOnly' to keep compiler and analyzer warnings out of the job log. The warnings are still analysed by SonarQube; only the console output changes."
+        default: ""
+
     secrets:
       SONAR_TOKEN:
         required: true
@@ -191,6 +197,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # GITHUB_TOKEN is required for pull request decoration
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          DOTNET_BUILD_ARGS: ${{ inputs.DOTNET_BUILD_ARGS }}
         shell: bash
         run: |
           echo "SonarQube Host: ${{ inputs.SONARQUBE_HOST }}"
@@ -282,7 +289,7 @@ jobs:
             dotnet restore "${{ inputs.SOLUTION_NAME }}" $SOURCES
           fi
 
-          dotnet build "${{ inputs.SOLUTION_NAME }}" --no-restore --no-incremental --configuration Release
+          dotnet build "${{ inputs.SOLUTION_NAME }}" --no-restore --no-incremental --configuration Release $DOTNET_BUILD_ARGS
 
           # Generate Visual Studio XML coverage for SonarQube
           dotnet-coverage collect "dotnet test ${{ inputs.SOLUTION_NAME }} --no-build --configuration Release" -f xml -o "coverage.xml"
