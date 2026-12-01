@@ -25,10 +25,10 @@ on:
         default: "21"
 
       JAVA_VERSION:
-        description: "Java version for SonarQube scanner"
+        description: "Java version for the SonarQube scanner (the SonarQube server 13.x requires 21 or newer)"
         required: false
         type: string
-        default: "17"
+        default: "21"
 
       # ========================================
       # Package Manager Configuration
