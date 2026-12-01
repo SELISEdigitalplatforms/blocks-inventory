@@ -16,8 +16,8 @@ on:
       JAVA_VERSION:
         required: false
         type: string
-        default: "17"
-        description: "Java version for SonarQube scanner"
+        default: "21"
+        description: "Java version for the SonarQube scanner (the SonarQube server 13.x requires 21 or newer)"
 
       # Tool Versions
       DOTNET_COVERAGE_VERSION:
