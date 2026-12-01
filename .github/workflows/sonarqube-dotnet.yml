@@ -314,7 +314,6 @@ jobs:
 
           echo "✅ Coverage converted successfully"
           ls -lh coverage.cobertura.xml
-          cat coverage.cobertura.xml
 
       - name: Code Coverage Report
         if: always()
