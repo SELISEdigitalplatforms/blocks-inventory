@@ -46,7 +46,7 @@ on:
         description: "Space-separated list of NuGet sources (used only if no nuget.config exists in repo and NUGET_CONFIG_CONTENT is not provided)"
         required: false
         type: string
-        default: "https://api.nuget.org/v3/index.json https://nuget.selise.biz/nuget"
+        default: "https://api.nuget.org/v3/index.json https://nuget.seliseblocks.com/nuget"
 
       NUGET_CONFIG_CONTENT:
         description: "Custom NuGet configuration XML content (optional). Priority: 1) Existing repo nuget.config, 2) This parameter, 3) NUGET_SOURCES. Use this for advanced configuration like allowInsecureConnections."

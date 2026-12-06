@@ -79,7 +79,7 @@ on:
         required: false
         type: string
         description: "Space-separated list of NuGet sources (used only if no nuget.config exists in repo and NUGET_CONFIG_CONTENT is not provided)"
-        default: "https://api.nuget.org/v3/index.json https://nuget.selise.biz/nuget"
+        default: "https://api.nuget.org/v3/index.json https://nuget.seliseblocks.com/nuget"
 
       NUGET_CONFIG_CONTENT:
         required: false

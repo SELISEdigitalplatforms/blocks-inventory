@@ -27,7 +27,7 @@ jobs:
       - name: Restore Dependencies
         working-directory: ./src
         run: |
-          # dotnet restore "./${{ env.SOLUTION_NAME }}" -s https://api.nuget.org/v3/index.json -s https://nuget.selise.biz/nuget
+          # dotnet restore "./${{ env.SOLUTION_NAME }}" -s https://api.nuget.org/v3/index.json -s https://nuget.seliseblocks.com/nuget
           dotnet restore "./${{ env.SOLUTION_NAME }}" --configfile ../config/NuGetPackageSource.Config
 
       - name: Generate CycloneDX SBOM (JSON) for .NET
