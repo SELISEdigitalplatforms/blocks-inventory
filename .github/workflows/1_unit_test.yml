@@ -78,7 +78,7 @@ jobs:
         working-directory: ./src
         shell: pwsh
         run: |
-          dotnet restore "./${{ env.SOLUTION_NAME }}" -s https://api.nuget.org/v3/index.json -s https://nuget.seliseblocks.com/nuget
+          dotnet restore "./${{ env.SOLUTION_NAME }}" -s https://api.nuget.org/v3/index.json -s https://nuget.seliseblocks.com/v3/index.json
           dotnet build "./${{ env.SOLUTION_NAME }}" --no-incremental
           dotnet test XUnitTest/XUnitTest.csproj `
             --no-build `
