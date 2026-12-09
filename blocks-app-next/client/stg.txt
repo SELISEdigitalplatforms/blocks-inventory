@@ -63,3 +63,4 @@ blocksos/blocks-app-next-client:76f7192-3037-26.11.2
 blocksos/blocks-app-next-client:07360bb-3037-26.11.3
 blocksos/blocks-app-next-client:c40d514-3037-26.11.4
 blocksos/blocks-app-next-client:13074a7-3037-26.12.1
+blocksos/blocks-app-next-client:11ac034-3043-26.12.2
