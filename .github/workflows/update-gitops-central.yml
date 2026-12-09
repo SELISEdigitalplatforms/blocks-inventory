@@ -50,6 +50,16 @@ on:
         type: string
         default: "main"
         description: "GitOps repository branch"
+      VALUES_PATH_PREFIX:
+        required: false
+        type: string
+        default: ""
+        description: "Folder in front of <cluster>/ in the GitOps repo, e.g. 'clusters/' for AZ-HELM (values at clusters/<cluster>/<file>)"
+      GITOPS_PUSH_MODE:
+        required: false
+        type: string
+        default: "direct"
+        description: "'direct': push to GITOPS_BRANCH (l0-yml-argo-helm). 'pull-request': open a PR into GITOPS_BRANCH and merge it right away (AZ-HELM, whose main only takes PRs)"
       IMAGE_REPOSITORY:
         required: false
         type: string
@@ -172,7 +182,7 @@ jobs:
               ;;
           esac
 
-          VALUES_FILE="${{ inputs.CLUSTER_NAME }}/${VALUES_FILENAME}"
+          VALUES_FILE="${{ inputs.VALUES_PATH_PREFIX }}${{ inputs.CLUSTER_NAME }}/${VALUES_FILENAME}"
           echo "values_file=${VALUES_FILE}" >> $GITHUB_OUTPUT
 
           # Summary
@@ -239,7 +249,7 @@ jobs:
           rm "${VALUES_FILE}.backup"
 
       - name: Commit and Push Changes
-        if: steps.update-values.outputs.modified == 'true'
+        if: steps.update-values.outputs.modified == 'true' && inputs.GITOPS_PUSH_MODE != 'pull-request'
         run: |
           VALUES_FILE="${{ steps.determine-config.outputs.values_file }}"
           git add "$VALUES_FILE"
@@ -332,6 +342,41 @@ jobs:
           echo "- **Push Attempts:** $ATTEMPT" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**ArgoCD will sync this change automatically**" >> $GITHUB_STEP_SUMMARY
+
+      # Repositories whose branch only takes pull requests (AZ-HELM): commit on a new branch, open a PR and merge it
+      # right away. Retries cover a PR that is not mergeable yet ("Base branch was modified" while other pipelines merge).
+      - name: Commit and Merge Pull Request
+        if: steps.update-values.outputs.modified == 'true' && inputs.GITOPS_PUSH_MODE == 'pull-request'
+        env:
+          GH_TOKEN: ${{ secrets.SELISE_GITHUB_PAT }}
+          GITOPS_REPO: ${{ inputs.GITOPS_REPO }}
+          GITOPS_BRANCH: ${{ inputs.GITOPS_BRANCH }}
+          VALUES_FILE: ${{ steps.determine-config.outputs.values_file }}
+          CLUSTER_NAME: ${{ inputs.CLUSTER_NAME }}
+          IMAGE_TAG: ${{ steps.determine-config.outputs.final_tag }}
+        run: |
+          set -euo pipefail
+          SHORT=$(printf '%s' "$IMAGE_TAG" | cut -c1-8)
+          BRANCH="ci/${{ github.event.repository.name }}-${{ inputs.SERVICE_TYPE }}-${SHORT}-${{ github.run_id }}-${{ github.run_attempt }}"
+          TITLE="${CLUSTER_NAME}: ${{ github.event.repository.name }} ${{ inputs.SERVICE_TYPE }} -> ${SHORT}"
+          git checkout -q -b "$BRANCH"
+          git add "$VALUES_FILE"
+          git commit -qm "$TITLE"
+          git push -q origin "$BRANCH"
+          gh pr create -R "$GITOPS_REPO" --base "$GITOPS_BRANCH" --head "$BRANCH" --title "$TITLE" \
+            --body "Image tag update from ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          for i in 1 2 3 4 5; do
+            if gh pr merge -R "$GITOPS_REPO" "$BRANCH" --squash --delete-branch; then
+              echo "### ✅ GitOps Update Complete (PR merged)" >> $GITHUB_STEP_SUMMARY
+              echo "- **File Updated:** \`${VALUES_FILE}\`" >> $GITHUB_STEP_SUMMARY
+              echo "- **New Image Tag:** \`${IMAGE_TAG}\`" >> $GITHUB_STEP_SUMMARY
+              exit 0
+            fi
+            echo "Merge attempt $i failed, retrying..."
+            sleep $((5 * i))
+          done
+          echo "::error::Could not merge the GitOps PR ($BRANCH) in $GITOPS_REPO"
+          exit 1
 
       # - name: Create Deployment Tracking Issue (Optional)
       #   if: steps.update-values.outputs.modified == 'true' && inputs.ENVIRONMENT == 'prod'
