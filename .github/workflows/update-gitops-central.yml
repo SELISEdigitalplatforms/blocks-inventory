@@ -60,6 +60,11 @@ on:
         type: string
         default: "direct"
         description: "'direct': push to GITOPS_BRANCH (l0-yml-argo-helm). 'pull-request': open a PR into GITOPS_BRANCH and merge it right away (AZ-HELM, whose main only takes PRs)"
+      EXTRA_CLUSTER_NAMES:
+        required: false
+        type: string
+        default: ""
+        description: "Space-separated clusters that get the same image in the same PR (pull-request mode only), e.g. 'rke2-blocksos-npd' (core-npd runs the same images as core-prd). A cluster without the values file is skipped with a warning"
       IMAGE_REPOSITORY:
         required: false
         type: string
@@ -206,8 +211,24 @@ jobs:
             exit 1
           fi
 
-          # Backup original file
-          cp "$VALUES_FILE" "${VALUES_FILE}.backup"
+          # Files to update: the main cluster, plus EXTRA_CLUSTER_NAMES (pull-request mode only)
+          FILES="$VALUES_FILE"
+          EXTRA_CLUSTERS="${{ inputs.EXTRA_CLUSTER_NAMES }}"
+          if [ -n "$EXTRA_CLUSTERS" ]; then
+            if [ "${{ inputs.GITOPS_PUSH_MODE }}" != "pull-request" ]; then
+              echo "::error::EXTRA_CLUSTER_NAMES needs GITOPS_PUSH_MODE: pull-request"
+              exit 1
+            fi
+            VALUES_FILENAME=$(basename "$VALUES_FILE")
+            for EXTRA in $EXTRA_CLUSTERS; do
+              EXTRA_FILE="${{ inputs.VALUES_PATH_PREFIX }}${EXTRA}/${VALUES_FILENAME}"
+              if [ -f "$EXTRA_FILE" ]; then
+                FILES="$FILES $EXTRA_FILE"
+              else
+                echo "::warning::Values file not found for extra cluster ${EXTRA}: ${EXTRA_FILE} (skipped)"
+              fi
+            done
+          fi
 
           # Update image repository and tag using yq (proper YAML handling)
           IMAGE_TAG="${{ steps.determine-config.outputs.final_tag }}"
@@ -227,26 +248,35 @@ jobs:
 
           echo "Using image repository: ${IMAGE_REPO}"
 
-          # Use yq to update YAML fields (preserves formatting and indentation)
-          yq eval ".image.repository = \"${IMAGE_REPO}\"" -i "$VALUES_FILE"
-          yq eval ".image.tag = \"${IMAGE_TAG}\"" -i "$VALUES_FILE"
+          MODIFIED=false
+          CHANGED_FILES=""
+          for F in $FILES; do
+            cp "$F" "${F}.backup"
 
-          # Check if file was modified
-          if diff "$VALUES_FILE" "${VALUES_FILE}.backup" > /dev/null; then
-            echo "No changes detected in values file"
-            echo "modified=false" >> $GITHUB_OUTPUT
-          else
-            echo "Values file updated successfully"
-            echo "modified=true" >> $GITHUB_OUTPUT
-            
-            # Show diff
-            echo "### 📝 Changes Made" >> $GITHUB_STEP_SUMMARY
-            echo '```diff' >> $GITHUB_STEP_SUMMARY
-            diff "${VALUES_FILE}.backup" "$VALUES_FILE" >> $GITHUB_STEP_SUMMARY || true
-            echo '```' >> $GITHUB_STEP_SUMMARY
-          fi
+            # Use yq to update YAML fields (preserves formatting and indentation)
+            yq eval ".image.repository = \"${IMAGE_REPO}\"" -i "$F"
+            yq eval ".image.tag = \"${IMAGE_TAG}\"" -i "$F"
 
-          rm "${VALUES_FILE}.backup"
+            # Check if file was modified
+            if diff "$F" "${F}.backup" > /dev/null; then
+              echo "No changes detected in $F"
+            else
+              echo "$F updated successfully"
+              MODIFIED=true
+              CHANGED_FILES="$CHANGED_FILES $F"
+
+              # Show diff
+              echo "### 📝 Changes Made: \`$F\`" >> $GITHUB_STEP_SUMMARY
+              echo '```diff' >> $GITHUB_STEP_SUMMARY
+              diff "${F}.backup" "$F" >> $GITHUB_STEP_SUMMARY || true
+              echo '```' >> $GITHUB_STEP_SUMMARY
+            fi
+
+            rm "${F}.backup"
+          done
+
+          echo "modified=${MODIFIED}" >> $GITHUB_OUTPUT
+          echo "changed_files=${CHANGED_FILES# }" >> $GITHUB_OUTPUT
 
       - name: Commit and Push Changes
         if: steps.update-values.outputs.modified == 'true' && inputs.GITOPS_PUSH_MODE != 'pull-request'
@@ -351,16 +381,20 @@ jobs:
           GH_TOKEN: ${{ secrets.SELISE_GITHUB_PAT }}
           GITOPS_REPO: ${{ inputs.GITOPS_REPO }}
           GITOPS_BRANCH: ${{ inputs.GITOPS_BRANCH }}
-          VALUES_FILE: ${{ steps.determine-config.outputs.values_file }}
+          VALUES_FILE: ${{ steps.update-values.outputs.changed_files }}
           CLUSTER_NAME: ${{ inputs.CLUSTER_NAME }}
+          EXTRA_CLUSTER_NAMES: ${{ inputs.EXTRA_CLUSTER_NAMES }}
           IMAGE_TAG: ${{ steps.determine-config.outputs.final_tag }}
         run: |
           set -euo pipefail
           SHORT=$(printf '%s' "$IMAGE_TAG" | cut -c1-8)
           BRANCH="ci/${{ github.event.repository.name }}-${{ inputs.SERVICE_TYPE }}-${SHORT}-${{ github.run_id }}-${{ github.run_attempt }}"
-          TITLE="${CLUSTER_NAME}: ${{ github.event.repository.name }} ${{ inputs.SERVICE_TYPE }} -> ${SHORT}"
+          CLUSTERS="$CLUSTER_NAME"
+          for EXTRA in $EXTRA_CLUSTER_NAMES; do CLUSTERS="$CLUSTERS + $EXTRA"; done
+          TITLE="${CLUSTERS}: ${{ github.event.repository.name }} ${{ inputs.SERVICE_TYPE }} -> ${SHORT}"
           git checkout -q -b "$BRANCH"
-          git add "$VALUES_FILE"
+          # shellcheck disable=SC2086
+          git add $VALUES_FILE
           git commit -qm "$TITLE"
           git push -q origin "$BRANCH"
           gh pr create -R "$GITOPS_REPO" --base "$GITOPS_BRANCH" --head "$BRANCH" --title "$TITLE" \
