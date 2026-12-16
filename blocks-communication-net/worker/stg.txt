@@ -20,3 +20,4 @@ blocksos/blocks-communication-net-worker:a3fdf4d-27-26.08.13
 blocksos/blocks-communication-net-worker:1e28ac6-27-26.08.16
 blocksos/blocks-communication-net-worker:1c407ab-77-26.08.19
 blocksos/blocks-communication-net-worker:a1e5284-78-26.08.20
+blocksos/blocks-communication-net-worker:81e96fe-78-26.12.3
