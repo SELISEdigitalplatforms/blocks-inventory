@@ -22,3 +22,4 @@ blocksos/blocks-communication-net-api:a3fdf4d-27-26.08.14
 blocksos/blocks-communication-net-api:1e28ac6-27-26.08.15
 blocksos/blocks-communication-net-api:1c407ab-77-26.08.17
 blocksos/blocks-communication-net-api:a1e5284-78-26.08.18
+blocksos/blocks-communication-net-api:64238ec-78-26.12.1
