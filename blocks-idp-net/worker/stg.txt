@@ -68,3 +68,4 @@ blocksos/blocks-idp-net-worker:95b1109-223-26.09.1
 blocksos/blocks-idp-net-worker:a1a9d96-228-26.09.4
 blocksos/blocks-idp-net-worker:03abdfc-234-26.09.8
 blocksos/blocks-idp-net-worker:ba6b55b-236-26.10.2
+blocksos/blocks-idp-net-worker:2d8bcbd-241-26.12.2
