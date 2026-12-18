@@ -1,1 +1,1 @@
-blocksos/blocks-alert-net-worker:5c28522-73-26.03.10
+blocksos/blocks-alert-net-worker:5c28522-73-26.03.10blocksos/blocks-alert-net-worker:a11f251-73-26.12.2
