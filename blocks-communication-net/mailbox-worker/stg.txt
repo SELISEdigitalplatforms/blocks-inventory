@@ -22,3 +22,4 @@ blocksos/blocks-communication-net-mailbox-worker:1c407ab-77-26.08.17
 blocksos/blocks-communication-net-mailbox-worker:a1e5284-78-26.08.18
 blocksos/blocks-communication-net-mailbox-worker:64238ec-78-26.12.1
 blocksos/blocks-communication-net-mailbox-worker:81e96fe-78-26.12.2
+blocksos/blocks-communication-net-mailbox-worker:54180a3-82-26.12.5
