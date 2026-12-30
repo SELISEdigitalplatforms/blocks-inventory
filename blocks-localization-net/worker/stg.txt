@@ -28,3 +28,4 @@ blocksos/blocks-localization-net-worker:386e31b-28-26.08.5
 blocksos/blocks-localization-net-worker:aa5d537-28-26.10.2
 blocksos/blocks-localization-net-worker:aa5d537-28-26.10.3
 blocksos/blocks-localization-net-worker:aa5d537-28-26.10.4
+blocksos/blocks-localization-net-worker:f2dc8cd-28-26.12.1
