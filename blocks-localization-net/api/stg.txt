@@ -29,3 +29,4 @@ blocksos/blocks-localization-net-api:386e31b-28-26.08.5
 blocksos/blocks-localization-net-api:aa5d537-28-26.10.2
 blocksos/blocks-localization-net-api:aa5d537-28-26.10.3
 blocksos/blocks-localization-net-api:f2dc8cd-28-26.12.1
+blocksos/blocks-localization-net-api:012c0d6-28-26.12.2
