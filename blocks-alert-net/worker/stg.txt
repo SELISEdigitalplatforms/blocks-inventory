@@ -3,3 +3,4 @@ blocksos/blocks-alert-net-worker:caa613c-70-26.03.6
 blocksos/blocks-alert-net-worker:dd455ea-71-26.03.7
 blocksos/blocks-alert-net-worker:5c28522-73-26.03.10
 blocksos/blocks-alert-net-worker:a11f251-73-26.12.2
+blocksos/blocks-alert-net-worker:6c535da-73-26.12.3
