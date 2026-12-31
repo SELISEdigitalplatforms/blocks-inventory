@@ -17,3 +17,4 @@ blocksos/blocks-utilities-net-api:ca98c84-126-26.07.4
 blocksos/blocks-utilities-net-api:030b579--26.12.1
 blocksos/blocks-utilities-net-api:bbbed27-130-26.12.3
 blocksos/blocks-utilities-net-api:aa3de8a-130-26.12.4
+blocksos/blocks-utilities-net-api:59967dd-130-26.12.5
