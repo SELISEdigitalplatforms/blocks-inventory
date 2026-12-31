@@ -35,3 +35,4 @@ blocksos/blocks-uds-net-worker:cd1e29b-203-26.08.3
 blocksos/blocks-uds-net-worker:ebc8a95-204-26.08.4
 blocksos/blocks-uds-net-worker:4a008df-209-26.12.2
 blocksos/blocks-uds-net-worker:751e3af-209-26.12.3
+blocksos/blocks-uds-net-worker:dcc25a1-209-26.12.4
