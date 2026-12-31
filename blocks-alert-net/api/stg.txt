@@ -6,3 +6,4 @@ blocksos/blocks-alert-net-api:47af56d-72-26.03.9
 blocksos/blocks-alert-net-api:5c28522-73-26.03.10
 blocksos/blocks-alert-net-api:a11f251-73-26.12.2
 blocksos/blocks-alert-net-api:6c535da-73-26.12.3
+blocksos/blocks-alert-net-api:fda9ab4-73-26.12.4
