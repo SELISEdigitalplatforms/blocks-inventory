@@ -5,3 +5,4 @@ blocksos/blocks-cloudconfiguration-net-worker:c83a32e-40-26.04.3
 blocksos/blocks-cloudconfiguration-net-worker:ca152a7-46-26.07.4
 blocksos/blocks-cloudconfiguration-net-worker:aca33a8-49-26.12.1
 blocksos/blocks-cloudconfiguration-net-worker:c8578e4-49-26.12.2
+blocksos/blocks-cloudconfiguration-net-worker:e3adc79-49-26.12.3
