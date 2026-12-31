@@ -72,3 +72,4 @@ blocksos/blocks-idp-net-worker:2d8bcbd-241-26.12.2
 blocksos/blocks-idp-net-worker:287c9e4-241-26.12.3
 blocksos/blocks-idp-net-worker:c0af837-241-26.12.3
 blocksos/blocks-idp-net-worker:33f0bf2-241-26.12.4
+blocksos/blocks-idp-net-worker:9c96f66-241-26.12.5
