@@ -73,3 +73,4 @@ blocksos/blocks-idp-net-api:2d8bcbd-241-26.12.2
 blocksos/blocks-idp-net-api:287c9e4-241-26.12.3
 blocksos/blocks-idp-net-api:c0af837-241-26.12.3
 blocksos/blocks-idp-net-api:33f0bf2-241-26.12.4
+blocksos/blocks-idp-net-api:9c96f66-241-26.12.5
